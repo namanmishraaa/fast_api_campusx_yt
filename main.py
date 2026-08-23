@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Path, HTTPException, Query
 from fastapi.responses import JSONResponse
-from model.patient import Patient
+from model.patient import Patient, PatientUpdate
 from utils.data_operations import load_data, save_data
 
 app = FastAPI()
@@ -70,3 +70,37 @@ def create_patient(patient: Patient):
     return JSONResponse(status_code=201, content={
         "message": f"Patientm {patient.id} created successfully"
     })
+
+
+@app.put("/edit/{patient_id}")
+def update_patient(paitent_id : str, patient_update : PatientUpdate):
+
+    #load the data
+    data = load_data()
+
+    # Check if the patient id exist in database
+    if paitent_id not in data:
+        raise HTTPException(status_code=404, detail="Patient not found!")
+
+    # Update Patient details
+    existing_patient_info = data.get(paitent_id)
+    upated_patient_info = patient_update.model_dump(exclude_unset=True)
+    for key,val in upated_patient_info.items():
+        existing_patient_info[key] = val
+    existing_patient_info['id'] = paitent_id
+    patient_pydantic_obj = Patient(**existing_patient_info)
+    existing_patient_info = patient_pydantic_obj.model_dump(exclude=['id'])
+    data[paitent_id] = existing_patient_info
+
+    # Save the updated details 
+    save_data(data)  
+
+    # Return that patient updated successfully
+    return JSONResponse(
+        status_code=200,
+        content={
+            "message": f"Paitent {paitent_id} updated successfully!"
+        }
+    )
+
+

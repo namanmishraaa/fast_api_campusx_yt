@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, computed_field
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 
 class Patient(BaseModel):
@@ -29,3 +29,12 @@ class Patient(BaseModel):
             return "Overweight"
         else:
             return "Obese"
+
+class PatientUpdate(BaseModel):
+
+    name : Annotated[Optional[str], Field(default = None, description="Name of the Patient",)]
+    city : Annotated[Optional[str], Field(default = None, description="City Where patient is living")]
+    age : Annotated[Optional[int], Field(default = None, gt=0, lt=120, description="Age of the patient")]
+    gender : Annotated[Optional[Literal['male','female', 'others']], Field(default= None, description="Gender of the patient")]
+    height : Annotated[Optional[float], Field(default = None, gt =0, description="Height of the patient in mtrs")]
+    weight : Annotated[Optional[float],Field(default = None, gt =0, description="Height of the patient in kgs")]
