@@ -1,14 +1,11 @@
 from fastapi import FastAPI, Path, HTTPException, Query
-import json
+from fastapi.responses import JSONResponse
+from model.patient import Patient
+from utils.data_operations import load_data, save_data
 
 app = FastAPI()
 
 # Helper funtion to load data from JSON file
-
-def load_data():
-    with open('patient.json', 'r') as f:
-            data = json.load(f)
-    return data
 
 @app.get("/")
 def hello():
@@ -34,7 +31,7 @@ def view_patient(patient_id : str = Path(..., description = "Id of the patient i
     if patient_id in data :
         return data[patient_id]
     raise HTTPException(status_code = 404, detail = 'Patient not found')
-
+ 
 
 @app.get("/sort")
 def sort(
@@ -51,3 +48,25 @@ def sort(
     sort_order = True if order == 'desc' else False
     sorted_data = sorted(data.values(), key = lambda x: x.get(sort_by, 0), reverse = sort_order)
     return sorted_data
+
+
+@app.post("/create")
+def create_patient(patient: Patient):
+
+    # load the data
+    data = load_data()
+
+    # check if the patient already exists
+    if patient.id in data:
+        raise HTTPException(status_code=400, detail="Patient already exists")
+    
+    # If new patient, add to the database
+    new_data = patient.model_dump(exclude=['id'])
+    data[patient.id] = new_data
+
+    # Save new data into db, here we are saving in JSON file
+    save_data(data)
+
+    return JSONResponse(status_code=201, content={
+        "message": f"Patientm {patient.id} created successfully"
+    })
