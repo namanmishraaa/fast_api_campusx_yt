@@ -104,3 +104,25 @@ def update_patient(paitent_id : str, patient_update : PatientUpdate):
     )
 
 
+@app.delete("/delete/{paitent_id}")
+def delete_patient(paitent_id:str):
+
+    # Load data
+    data = load_data()
+
+    # Check if patient exist 
+    if paitent_id not in data:
+            raise HTTPException(status_code=404, detail="Patient not found!")
+
+    # Remove patient
+    data.pop(paitent_id)
+
+    # Save Updated data
+    save_data(data)
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            "message" : f"Removed patient f{paitent_id}"
+        }
+    )
